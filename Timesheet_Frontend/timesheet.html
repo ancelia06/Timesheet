@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Timesheet | Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+  <h2>Timesheet</h2>
+
+  <form id="timesheetForm">
+    <input type="hidden" name="timesheetId" id="timesheetId">
+    <input type="date" name="date" required>
+    <input type="number" name="hoursWorked" placeholder="Hours Worked" required>
+    <input name="taskDescription" placeholder="Task Description" required>
+    <button type="submit">Save Entry</button>
+  </form>
+
+  <div id="timesheetList"></div>
+  <div id="toast"></div>
+
+  <script src="script.js"></script>
+  <script>
+    redirectIfNotLoggedIn();
+
+    $('#timesheetForm').on('submit', function(e) {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(this));
+      const id = data.timesheetId;
+
+      const method = id ? 'PUT' : 'POST';
+      const url = id
+        ? `https://localhost:7207/api/Timesheet/${id}`
+        : 'https://localhost:7207/api/Timesheet';
+
+      delete data.timesheetId;
+
+      ajaxRequest(method, url, data, getToken(), function(xhr) {
+        if (xhr.status === 200 || xhr.status === 204) {
+          $('#timesheetForm')[0].reset();
+          $('#timesheetId').val('');
+          loadTimesheets();
+          showToast(id ? 'Entry updated' : 'Entry added');
+        } else {
+          showToast('Operation failed');
+        }
+      });
+    });
+
+    function loadTimesheets() {
+      ajaxRequest('GET', 'https://localhost:7207/api/Timesheet', null, getToken(), function(xhr) {
+        if (xhr.status === 200) {
+          const timesheets = JSON.parse(xhr.responseText);
+          $('#timesheetList').html(timesheets.map(t => `
+            <div class="card">
+              <div class="card-body">
+                <div>
+                  <strong>${t.date}</strong> — ${t.taskDescription} (${t.hoursWorked} hrs)
+                </div>
+                <div>
+                  <button onclick="editTimesheet(${t.timesheetId}, '${t.date}', ${t.hoursWorked}, '${t.taskDescription}')">Update</button>
+                  <button onclick="deleteTimesheet(${t.timesheetId})">Delete</button>
+                </div>
+              </div>
+            </div>
+          `).join(''));
+        }
+      });
+    }
+
+    function editTimesheet(id, date, hours, task) {
+      $('#timesheetId').val(id);
+      $('[name="date"]').val(date.split('T')[0]);
+      $('[name="hoursWorked"]').val(hours);
+      $('[name="taskDescription"]').val(task);
+    }
+
+    function deleteTimesheet(id) {
+      ajaxRequest('DELETE', `https://localhost:7207/api/Timesheet/${id}`, null, getToken(), function(xhr) {
+        if (xhr.status === 204) {
+          loadTimesheets();
+          showToast('Entry deleted');
+        } else {
+          showToast('Delete failed');
+        }
+      });
+    }
+
+    loadTimesheets();
+  </script>
+</body>
+</html>

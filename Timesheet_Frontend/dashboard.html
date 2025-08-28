@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard | Timesheet Portal</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body {
+      background: linear-gradient(to right, #e3f2fd, #f8f9fa);
+      font-family: 'Segoe UI', sans-serif;
+      padding: 2rem;
+    }
+
+    .dashboard-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .dashboard-header h2 {
+      color: #007bff;
+      margin-bottom: 0.5rem;
+    }
+
+    .dashboard-header p {
+      color: #495057;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .card {
+      background: #fff;
+      padding: 1.5rem;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      transition: transform 0.2s ease;
+      text-align: center;
+    }
+
+    .card:hover {
+      transform: scale(1.03);
+    }
+
+    .card h3 {
+      margin-bottom: 1rem;
+      color: #007bff;
+    }
+
+    .card a {
+      display: inline-block;
+      margin-top: 0.5rem;
+      padding: 0.5rem 1rem;
+      background-color: #007bff;
+      color: white;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: background 0.3s ease;
+    }
+
+    .card a:hover {
+      background-color: #0056b3;
+    }
+
+    #logoutBtn {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background-color: #dc3545;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    #logoutBtn:hover {
+      background-color: #c82333;
+    }
+  </style>
+</head>
+<body>
+  <button id="logoutBtn">Logout</button>
+
+  <div class="dashboard-header">
+    <h2>Welcome to Your Timesheet Dashboard</h2>
+    
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <h3>Register</h3>
+      <p>Create a new employee account</p>
+      <a href="register.html">Go to Register</a>
+    </div>
+    <div class="card">
+      <h3>Login</h3>
+      <p>Access your timesheet and entries</p>
+      <a href="login.html">Go to Login</a>
+    </div>
+    <div class="card">
+      <h3>Timesheet</h3>
+      <p>Add, update, or delete your work logs</p>
+      <a href="timesheet.html">Go to Timesheet</a>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    if (!getToken()) {
+      window.location.href = 'login.html';
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', function () {
+      localStorage.removeItem('token');
+      window.location.href = 'login.html';
+    });
+  </script>
+</body>
+</html>
